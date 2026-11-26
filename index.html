@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguimiento de buques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: claro y operativo, como el tablero de un puerto.
+IDEA: carta náutica + tablero de próximas llegadas.
+PICTURE: mapa con el buque, su ruta punteada y los puertos numerados.
+COLOUR and TYPE: mar azul verdoso, tierra arena, acento rojo boya; Barlow Condensed + Barlow.
+LAYOUT: selector, mapa grande, panel de llegadas; abajo, la tabla de carga solo para el dueño.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f7,#0b1a1f);--ink:light-dark(#0f2228,#e8f1f0);--mute:light-dark(#53686d,#9db3b4);
+--sea:light-dark(#bfdbe0,#11313a);--land:light-dark(#f3ecdc,#29423f);--coast:light-dark(#b7ab8f,#3f5f5b);
+--card:light-dark(#ffffff,#10252b);--line:light-dark(#d9e3e2,#21414a);--acc:#e0412b;--route:light-dark(#0f5f73,#7fd3e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.fig{position:relative;min-height:340px;height:min(64vh,620px);border-radius:14px;overflow:hidden;background:var(--sea);border:1px solid var(--line)}
+#map{position:absolute;inset:0}
+.tools{position:absolute;top:10px;right:10px;left:10px;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}.tools .tb{pointer-events:auto}
+.tb{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{position:absolute;left:10px;bottom:10px;z-index:5;background:var(--acc);color:#fff;font-weight:600;padding:6px 12px;border-radius:8px;font-size:14px}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.ship{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 0}
+.big{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.big .k{font-size:14px;color:var(--mute)}
+.big .v{font:700 clamp(36px,6vw,52px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.big .v small{font-size:20px;font-weight:600;color:var(--mute)}
+h2{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+ol li:last-child{border-bottom:0}
+.d{font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.d span{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-top:4px}
+.p{font-weight:600}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:6px}
+ol li:first-child .n{background:var(--acc);color:#fff}
+.note{font-size:14px;color:var(--mute)}
+.obs{display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:8px;background:light-dark(#fdebe6,#4a1d15);color:light-dark(#8f230f,#ffc9bc);font-weight:600;font-size:15px}
+.foot{color:var(--mute);font-size:13px;margin-top:16px}
+/* administración */
+main.band{display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#admin{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.del{border-color:var(--acc);color:var(--acc)}
+.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--acc);font-size:22px;cursor:pointer}
+#editor{border-top:2px solid var(--ink);margin-top:16px;padding-top:16px}
+.msg{font-weight:600;min-height:1.5em}
+.w-name{flex:2 1 220px}.w-num{flex:1 1 110px}
+body.adm .sub,body.adm #chips,body.adm .panel,body.adm #foot{display:none}
+body.adm #admin{order:5}body.adm .grid{order:6;grid-template-columns:minmax(0,1fr)}body.adm .fig{height:45vh}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:56vh}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px;padding-top:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="top"><h1 id="h1">Seguimiento de buques</h1><button class="btn" id="modo" hidden>Editar datos</button></div>
+  <p class="sub">Posición actual y próximas llegadas. Elija un buque y toque un puerto para ver la fecha estimada de llegada.</p>
+  <div class="chips" id="chips" role="group" aria-label="Buques"></div>
+  <div class="grid">
+    <div class="fig"><div id="map" aria-label="Mapa del buque y sus próximos puertos"><div class="fail">Cargando mapa…</div></div>
+      <div class="tools"><button class="tb" id="vComp" aria-pressed="false">Recorrido completo</button><button class="tb" id="vBuque" aria-pressed="true">Ruta</button><button class="tb" id="vMundo" aria-pressed="false">Mundo</button></div>
+      <div class="hint" id="hint" hidden>Toque el mapa donde está el buque</div></div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+
+  <section id="admin" hidden>
+    <p class="meta">Esta tabla solo la ve usted y alimenta el mapa. Quienes abran el enlace ven únicamente el mapa y las llegadas.</p>
+    <table class="stack"><thead><tr><th>Buque</th><th>Próximo puerto</th><th>Actualizado</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+    <button class="btn pri" id="nuevo">Agregar buque</button>
+
+    <div id="editor" hidden>
+      <h2 id="edTitle">Nuevo buque</h2>
+      <div class="row" style="margin-top:10px">
+        <label class="w-name">Nombre del buque<input id="fNombre" autocomplete="off"></label>
+        <label class="w-num">Latitud<input id="fLat" inputmode="decimal" placeholder="10.40"></label>
+        <label class="w-num">Longitud<input id="fLon" inputmode="decimal" placeholder="-75.53"></label>
+        <button class="btn" id="marcar">Marcar en el mapa</button>
+      </div>
+      <div class="row" style="margin-top:10px"><label style="flex:1 1 100%">Observación (opcional)<input id="fObs" placeholder="Ej.: Demorado por mal clima" autocomplete="off"></label></div>
+      <h2 style="margin-top:18px;font-size:19px">Próximos puertos</h2>
+      <table class="stack"><thead><tr><th>Puerto</th><th>Llegada estimada</th><th>Nota</th><th>Lat.</th><th>Lon.</th><th></th></tr></thead><tbody id="filas"></tbody></table>
+      <datalist id="cat"></datalist>
+      <div class="row">
+        <button class="btn" id="addPort">Agregar puerto</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="cancelar">Cancelar</button>
+        <button class="btn pri" id="guardar">Guardar</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </section>
+
+  <p class="foot" id="foot">La posición y las fechas se actualizan manualmente; la distancia es en línea recta, no por la ruta real de navegación.</p>
+</main>
+
+<script>
+{
+// Catálogo de puertos (nombre → [longitud, latitud])
+const CAT = {"Cartagena":[-75.53,10.40],"Barranquilla":[-74.80,11.00],"Santa Marta":[-74.22,11.25],"Buenaventura":[-77.07,3.88],
+"Turbo":[-76.73,8.09],"Manzanillo (Panamá)":[-79.88,9.36],"Colón (Cristóbal)":[-79.90,9.35],"Balboa":[-79.57,8.95],
+"Kingston":[-76.79,17.97],"Caucedo":[-69.63,18.42],"Freeport":[-78.77,26.52],"Houston":[-95.27,29.73],"Miami":[-80.17,25.77],
+"Savannah":[-81.09,32.08],"Nueva York":[-74.05,40.67],"Veracruz":[-96.13,19.20],"Manzanillo (México)":[-104.31,19.05],
+"Lázaro Cárdenas":[-102.18,17.94],"Long Beach":[-118.21,33.75],"Los Ángeles":[-118.26,33.73],"Guayaquil":[-79.91,-2.28],
+"Posorja":[-80.25,-2.70],"Callao":[-77.15,-12.05],"San Antonio (Chile)":[-71.62,-33.59],"Santos":[-46.30,-23.98],
+"Rotterdam":[4.14,51.95],"Amberes":[4.33,51.27],"Hamburgo":[9.97,53.54],"Valencia":[-0.32,39.44],"Algeciras":[-5.44,36.13],
+"Shanghái":[121.47,31.23],"Ningbo":[121.85,29.93],"Shenzhen":[113.88,22.48],"Busan":[129.04,35.10],"Singapur":[103.84,1.26],"Yokohama":[139.65,35.45]};
+// Ejemplo que se muestra solo cuando la página se abre fuera de Claude (por ejemplo en GitHub)
+const EJEMPLO = [{"id": "b1", "nombre": "Buque 1", "obs": "Estima descargar el 12 de diciembre", "lat": 21.0, "lon": -140.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Yokohama (Japón)", "lon": 139.65, "lat": 35.45, "eta": "2026-11-10", "nota": ""}, {"p": "Manzanillo (México)", "lon": -104.31, "lat": 19.05, "eta": "2026-12-02", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-12-08", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-12-11", "nota": "Descarga de vehículos"}]}, {"id": "b2", "nombre": "Buque 2", "obs": "Demorado por congestión en el puerto de Suape", "lat": -15.0, "lon": -36.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-20", "nota": ""}, {"p": "Suape (Brasil)", "lon": -34.95, "lat": -8.39, "eta": "2026-11-30", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-09", "nota": ""}]}, {"id": "b3", "nombre": "Buque 3", "obs": "", "lat": 36.5, "lon": -20.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Bremerhaven (Alemania)", "lon": 8.56, "lat": 53.57, "eta": "2026-11-15", "nota": ""}, {"p": "Algeciras (España)", "lon": -5.44, "lat": 36.13, "eta": "2026-11-21", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-07", "nota": "Sujeto a confirmación"}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-08", "nota": ""}]}, {"id": "b4", "nombre": "Buque 4", "obs": "Descargando en Cartagena", "lat": 10.4, "lon": -75.53, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-05", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-25", "nota": "Inició descarga el 25 de noviembre"}, {"p": "Kingston (Jamaica)", "lon": -76.79, "lat": 17.97, "eta": "2026-12-01", "nota": ""}]}, {"id": "b5", "nombre": "Buque 5", "obs": "Demorado por fila para cruzar el Canal de Panamá", "lat": 9.6, "lon": -79.9, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Shanghái (China)", "lon": 121.47, "lat": 31.23, "eta": "2026-10-20", "nota": ""}, {"p": "Busan (Corea del Sur)", "lon": 129.04, "lat": 35.1, "eta": "2026-10-24", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-11-22", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-29", "nota": ""}]}, {"id": "b6", "nombre": "Buque 6", "obs": "Estima descargar el 5 de diciembre", "lat": 25.0, "lon": -90.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Houston (EE. UU.)", "lon": -95.27, "lat": 29.73, "eta": "2026-11-23", "nota": ""}, {"p": "Veracruz (México)", "lon": -96.13, "lat": 19.2, "eta": "2026-11-28", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-04", "nota": ""}]}, {"id": "b7", "nombre": "Buque 7", "obs": "Demorado por mal clima; nueva fecha por confirmar", "lat": -1.5, "lon": -81.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Callao (Perú)", "lon": -77.15, "lat": -12.05, "eta": "2026-11-22", "nota": ""}, {"p": "Manta (Ecuador)", "lon": -80.72, "lat": -0.94, "eta": "2026-11-27", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-11-30", "nota": ""}]}, {"id": "b8", "nombre": "Buque 8", "obs": "", "lat": 33.0, "lon": -76.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Savannah (EE. UU.)", "lon": -81.09, "lat": 32.08, "eta": "2026-11-24", "nota": ""}, {"p": "Freeport (Bahamas)", "lon": -78.77, "lat": 26.52, "eta": "2026-11-28", "nota": ""}, {"p": "Santa Marta", "lon": -74.22, "lat": 11.25, "eta": "2026-12-03", "nota": ""}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-04", "nota": ""}]}];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIA = ["dom","lun","mar","mié","jue","vie","sáb"];
+const toDate = s => { const [y,m,d] = String(s).split("-").map(Number); return new Date(y, (m||1)-1, d||1); };
+const hoy = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+const fechaTxt = s => { if (!s) return "Sin fecha"; const d = toDate(s); return `${DIA[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
+const faltan = s => { if (!s) return ""; const d = Math.round((toDate(s) - hoy())/864e5);
+  return d < 0 ? "fecha pasada" : d === 0 ? "hoy" : d === 1 ? "mañana" : `en ${d} días`; };
+const dist = (a, b) => { const r = x => x*Math.PI/180, [lo1,la1] = a, [lo2,la2] = b;
+  const h = Math.sin(r(la2-la1)/2)**2 + Math.cos(r(la1))*Math.cos(r(la2))*Math.sin(r(lo2-lo1)/2)**2;
+  return 3440.065 * 2 * Math.asin(Math.sqrt(h)); };
+const fmt = n => Math.round(n).toLocaleString("es-CO");
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; };
+const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const ordenar = ll => [...(ll||[])].sort((a,b) => String(a.eta||"9").localeCompare(String(b.eta||"9")));
+const hoyISO = () => { const t = hoy(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const proximas = ll => ordenar(ll).filter(l => !l.eta || l.eta >= hoyISO());
+const anteriores = ll => ordenar(ll).filter(l => l.eta && l.eta < hoyISO()).reverse();
+
+let BUQUES = [], selId = null, chart = null, mundo = false, db = null, esDueno = false;
+let draft = null, marcando = false, completo = false;
+
+$("#cat").innerHTML = Object.keys(CAT).map(n => `<option value="${esc(n)}">`).join("");
+
+function actual(){ return draft || BUQUES.find(b => b.id === selId) || null; }
+
+function chips(){
+  $("#chips").innerHTML = BUQUES.length ? BUQUES.map(b =>
+    `<button class="chip" data-id="${esc(b.id)}" aria-pressed="${b.id===selId}">${esc(b.nombre)}</button>`).join("")
+    : `<span class="meta">Aún no hay buques cargados.</span>`;
+}
+function panel(){
+  const b = actual(), el = $("#panel");
+  if (!b) { el.innerHTML = `<p class="ship">Sin buques</p><p class="meta">${esDueno ? "Agregue el primero en la tabla de abajo." : "Todavía no se han cargado buques."}</p>`; return; }
+  const ll = draft ? ordenar(b.llegadas) : proximas(b.llegadas), prev = draft ? [] : anteriores(b.llegadas), pos = [b.lon, b.lat], okPos = b.lat != null && b.lon != null;
+  const first = ll[0];
+  const act = b.act ? new Date(b.act) : null;
+  el.innerHTML = `
+    <div><p class="ship">${esc(b.nombre || "Sin nombre")}</p>${b.obs ? `<p class="obs">${esc(b.obs)}</p>` : ""}
+      <p class="meta">${okPos ? `Posición: ${esc(b.lat.toFixed(2))}°, ${esc(b.lon.toFixed(2))}°` : "Sin posición"}${act && !isNaN(act) ? ` · actualizada ${esc(act.toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}))}` : ""}</p></div>
+    ${first && okPos ? `<div class="big"><div class="k">Distancia al próximo puerto · <b>${esc(first.p)}</b></div>
+      <div class="v">${fmt(dist(pos,[first.lon,first.lat]))} <small>mn</small></div>
+      <div class="meta">≈ ${fmt(dist(pos,[first.lon,first.lat])*1.852)} km · llegada ${esc(faltan(first.eta) || "sin fecha")}</div></div>` : ""}
+    <h2>Próximas llegadas</h2>
+    ${ll.length ? `<ol>${ll.map((l,i) => { const d = l.eta ? toDate(l.eta) : null;
+      return `<li><div class="d">${d ? `${d.getDate()} ${MES[d.getMonth()]}` : "—"}<span>${d ? `${DIA[d.getDay()]} · ${esc(faltan(l.eta))}` : "sin fecha"}</span></div>
+        <div><div class="p"><span class="n">${i+1}</span>${esc(l.p)}</div>${l.nota ? `<div class="note">${esc(l.nota)}</div>` : ""}</div></li>`; }).join("")}</ol>`
+      : `<p class="meta">Sin próximas llegadas cargadas.</p>`}
+    ${prev.length ? `<details${completo ? " open" : ""}><summary class="meta" style="cursor:pointer;min-height:32px">Escalas anteriores (${prev.length})</summary>
+      <ol>${prev.map(l => `<li><div class="d" style="color:var(--mute)">${toDate(l.eta).getDate()} ${MES[toDate(l.eta).getMonth()]}</div><div class="p" style="color:var(--mute)">${esc(l.p)}${l.nota ? `<div class="note">${esc(l.nota)}</div>` : ""}</div></li>`).join("")}</ol></details>` : ""}`;
+}
+
+function draw(){
+  if (!chart) return;
+  const b = actual();
+  const okPos = b && b.lat != null && b.lon != null;
+  const conC = l => l.lat != null && l.lon != null;
+  const ll = b ? (draft ? ordenar(b.llegadas) : proximas(b.llegadas)).filter(conC) : [];
+  const prev = b && completo && !draft ? anteriores(b.llegadas).reverse().filter(conC) : [];
+  const ship = okPos ? [[b.lon,b.lat]] : [];
+  const futLines = MAR.recorrido([...ship, ...ll.map(l => [l.lon,l.lat])]);
+  const pastLines = prev.length ? MAR.recorrido([...prev.map(l => [l.lon,l.lat]), ...ship]) : [];
+  const pts = [...futLines, ...pastLines].flat();
+  if (!pts.length) pts.push(...ship, ...ll.map(l => [l.lon,l.lat]));
+  let center = [0,15], zoom = 1;
+  const partida = futLines.length + pastLines.length > (futLines.length ? 1 : 0) + (pastLines.length ? 1 : 0);
+  if (!mundo && pts.length && !partida) {
+    const lons = pts.map(p=>p[0]), lats = pts.map(p=>p[1]);
+    const [x0,x1,y0,y1] = [Math.min(...lons),Math.max(...lons),Math.min(...lats),Math.max(...lats)];
+    zoom = Math.max(1, Math.min(12, 160/Math.max(x1-x0, (y1-y0)*1.6, 8)));
+    center = [(x0+x1)/2,(y0+y1)/2];
+  }
+  const acc = css("--acc"), route = css("--route"), ink = css("--ink"), card = css("--card"), mute = css("--mute");
+  const ports = ll.map((l,i) => ({name:l.p, value:[l.lon,l.lat,i+1], eta:l.eta, nota:l.nota, tipo:"prox"}));
+  const viejos = prev.map(l => ({name:l.p, value:[l.lon,l.lat], eta:l.eta, nota:l.nota, tipo:"ant"}));
+  chart.setOption({
+    backgroundColor: css("--sea"),
+    tooltip:{trigger:"item", triggerOn:"mousemove|click", confine:true, backgroundColor:card, borderColor:ink,
+      textStyle:{color:ink, fontFamily:"Barlow", fontSize:14},
+      formatter: p => { const d = p.data || {};
+        if (d.tipo === "prox") return `<b>${esc(d.value[2])}. ${esc(p.name)}</b><br>Llegada estimada: <b>${esc(fechaTxt(d.eta))}</b>${d.eta ? ` (${esc(faltan(d.eta))})` : ""}${d.nota ? `<br>${esc(d.nota)}` : ""}`;
+        if (d.tipo === "ant") return `<b>${esc(p.name)}</b><br>Escala anterior: ${esc(fechaTxt(d.eta))}${d.nota ? `<br>${esc(d.nota)}` : ""}`;
+        if (d.tipo === "buque") return `<b>${esc(p.name)}</b>${d.obs ? `<br>${esc(d.obs)}` : ""}<br>Toque para ${completo ? "ocultar" : "ver"} el recorrido completo`;
+        return ""; }},
+    geo:{map:"world", roam:true, center, zoom, scaleLimit:{min:1,max:60},
+      itemStyle:{areaColor:css("--land"), borderColor:css("--coast"), borderWidth:.6},
+      emphasis:{itemStyle:{areaColor:css("--land")}, label:{show:false}}, silent:true},
+    series:[
+      {type:"lines", coordinateSystem:"geo", polyline:true, zlevel:1, silent:true, tooltip:{show:false},
+        data: pastLines.map(c => ({coords:c})), lineStyle:{color:mute, width:2.5, opacity:.8}},
+      {type:"lines", coordinateSystem:"geo", polyline:true, zlevel:1, silent:true, tooltip:{show:false},
+        data: futLines.map(c => ({coords:c})), lineStyle:{color:route, width:2.5, type:"dashed", opacity:.95}},
+      {type:"scatter", coordinateSystem:"geo", zlevel:2, symbolSize:12, data:viejos,
+        itemStyle:{color:mute, borderColor:card, borderWidth:2},
+        label:{show:true, position:"right", distance:8, formatter:"{b}", color:mute, fontSize:12}},
+      {type:"scatter", coordinateSystem:"geo", zlevel:2, symbolSize:26, data:ports,
+        itemStyle:{color:card, borderColor:ink, borderWidth:2},
+        label:{show:true, formatter:p=>p.value[2], color:ink, fontWeight:700, fontSize:12}},
+      {type:"scatter", coordinateSystem:"geo", zlevel:2, symbolSize:1, silent:true, tooltip:{show:false},
+        data:ll.map(l=>({name:l.p, value:[l.lon,l.lat]})),
+        label:{show:true, position:"right", distance:16, formatter:"{b}", color:ink, fontSize:13, fontWeight:600,
+          backgroundColor:card, padding:[3,6], borderRadius:4}},
+      {type:"effectScatter", coordinateSystem:"geo", zlevel:3, symbolSize:18,
+        rippleEffect:{scale:3, brushType:"stroke"}, data: okPos ? [{name:b.nombre || "Buque", value:[b.lon,b.lat], tipo:"buque", obs:b.obs || ""}] : [],
+        itemStyle:{color:acc, borderColor:"#fff", borderWidth:2},
+        label:{show:true, position:"left", distance:12, formatter:"{b}", color:"#fff", fontWeight:700, fontSize:13,
+          backgroundColor:acc, padding:[4,7], borderRadius:4}}
+    ]
+  }, true);
+}
+function render(){ chips(); panel(); draw(); if (esDueno) lista(); }
+
+function pick(id){ selId = id; completo = false; $("#vComp").setAttribute("aria-pressed", false); render(); }
+$("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c && !draft) pick(c.dataset.id); });
+function vista(m){ mundo = m; $("#vMundo").setAttribute("aria-pressed", m); $("#vBuque").setAttribute("aria-pressed", !m); draw(); }
+function verCompleto(on){ completo = on; $("#vComp").setAttribute("aria-pressed", on); panel(); draw(); }
+$("#vComp").addEventListener("click", () => verCompleto(!completo));
+$("#vMundo").addEventListener("click", () => vista(true));
+$("#vBuque").addEventListener("click", () => vista(false));
+
+// ---------- Administración (solo dueño) ----------
+function modoAdmin(on){
+  if (!esDueno) on = false;
+  document.body.classList.toggle("adm", on); $("#admin").hidden = !on;
+  $("#modo").textContent = on ? "Volver al mapa" : "Editar datos";
+  $("#h1").textContent = on ? "Datos de los buques" : "Seguimiento de buques";
+  if (!on && draft) cerrar();
+  try { history.replaceState(null, "", on ? "#editar" : location.pathname + location.search); } catch(e) {}
+  if (chart) setTimeout(() => chart.resize(), 50);
+  window.scrollTo(0,0);
+}
+$("#modo").addEventListener("click", () => modoAdmin(!document.body.classList.contains("adm")));
+function lista(){
+  $("#lista").innerHTML = BUQUES.map(b => { const f = proximas(b.llegadas)[0]; const a = b.act ? new Date(b.act) : null;
+    return `<tr><td data-l="Buque"><b>${esc(b.nombre)}</b></td>
+      <td data-l="Próximo">${f ? `${esc(f.p)} · ${esc(fechaTxt(f.eta))}` : "—"}</td>
+      <td data-l="Actualizado">${a && !isNaN(a) ? esc(a.toLocaleDateString("es-CO",{day:"numeric",month:"short"})) : "—"}</td>
+      <td><button class="btn" data-ed="${esc(b.id)}">Editar</button> <button class="btn del" data-del="${esc(b.id)}">Eliminar</button></td></tr>`; }).join("")
+    || `<tr><td colspan="4" class="meta">Todavía no hay buques. Use “Agregar buque”.</td></tr>`;
+}
+function fila(l = {}){
+  return `<tr>
+    <td data-l="Puerto"><input class="fp" list="cat" value="${esc(l.p)}" placeholder="Escriba o elija" autocomplete="off"></td>
+    <td data-l="Llegada"><input class="fe" type="date" value="${esc(l.eta)}"></td>
+    <td data-l="Nota"><input class="fn" value="${esc(l.nota)}" placeholder="Opcional"></td>
+    <td data-l="Lat."><input class="fla" inputmode="decimal" value="${esc(l.lat ?? "")}"></td>
+    <td data-l="Lon."><input class="flo" inputmode="decimal" value="${esc(l.lon ?? "")}"></td>
+    <td><button class="x" aria-label="Quitar puerto">×</button></td></tr>`;
+}
+function abrir(b){
+  draft = b ? JSON.parse(JSON.stringify(b)) : {id:null, nombre:"", lat:null, lon:null, llegadas:[]};
+  $("#edTitle").textContent = b ? `Editar: ${b.nombre}` : "Nuevo buque";
+  $("#fNombre").value = draft.nombre || ""; $("#fObs").value = draft.obs || ""; $("#fLat").value = draft.lat ?? ""; $("#fLon").value = draft.lon ?? "";
+  $("#filas").innerHTML = (draft.llegadas.length ? ordenar(draft.llegadas) : [{}]).map(fila).join("");
+  $("#msg").textContent = ""; $("#editor").hidden = false; $("#nuevo").hidden = true;
+  leer(); $("#editor").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cerrar(){ draft = null; marcar(false); $("#editor").hidden = true; $("#nuevo").hidden = false; render(); }
+function leer(){ // formulario → borrador, y vista previa en el mapa
+  if (!draft) return;
+  draft.nombre = $("#fNombre").value.trim(); draft.obs = $("#fObs").value.trim(); draft.lat = num($("#fLat").value); draft.lon = num($("#fLon").value);
+  draft.llegadas = [...$("#filas").rows].map(r => ({p:r.querySelector(".fp").value.trim(), eta:r.querySelector(".fe").value,
+    nota:r.querySelector(".fn").value.trim(), lat:num(r.querySelector(".fla").value), lon:num(r.querySelector(".flo").value)})).filter(l => l.p);
+  panel(); draw();
+}
+function marcar(on){ marcando = on; $("#hint").hidden = !on; $("#marcar").textContent = on ? "Cancelar marcado" : "Marcar en el mapa";
+  if (on) { vista(false); $(".fig").scrollIntoView({behavior:"smooth", block:"center"}); } }
+
+$("#nuevo").addEventListener("click", () => abrir(null));
+$("#cancelar").addEventListener("click", cerrar);
+$("#marcar").addEventListener("click", () => marcar(!marcando));
+$("#addPort").addEventListener("click", () => { $("#filas").insertAdjacentHTML("beforeend", fila()); $("#filas").lastElementChild.querySelector(".fp").focus(); });
+$("#editor").addEventListener("input", e => {
+  if (e.target.classList.contains("fp")) { const c = CAT[e.target.value.trim()], r = e.target.closest("tr");
+    if (c) { r.querySelector(".flo").value = c[0]; r.querySelector(".fla").value = c[1]; } }
+  leer();
+});
+$("#filas").addEventListener("click", e => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); leer(); } });
+$("#lista").addEventListener("click", async e => {
+  const ed = e.target.dataset.ed, del = e.target.dataset.del;
+  if (ed) { selId = ed; abrir(BUQUES.find(b => b.id === ed)); }
+  if (del) {
+    const b = BUQUES.find(x => x.id === del);
+    if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "¿Seguro? Toque otra vez"; return; }
+    try { await db.collection("buques").doc(del).delete(); } catch(err) { e.target.textContent = "No se pudo eliminar"; }
+  }
+});
+$("#guardar").addEventListener("click", async () => {
+  leer(); const m = $("#msg");
+  if (!draft.nombre) { m.textContent = "Escriba el nombre del buque."; return; }
+  if (draft.lat == null || draft.lon == null || Math.abs(draft.lat) > 90 || Math.abs(draft.lon) > 180) { m.textContent = "Falta la posición: escriba latitud y longitud o use “Marcar en el mapa”."; return; }
+  const sinCoord = draft.llegadas.find(l => l.lat == null || l.lon == null);
+  if (sinCoord) { m.textContent = `Falta la ubicación de “${sinCoord.p}”: elíjalo de la lista o escriba su latitud y longitud.`; return; }
+  const body = {nombre:draft.nombre, obs:draft.obs || "", lat:draft.lat, lon:draft.lon, act:new Date().toISOString(),
+    llegadas:ordenar(draft.llegadas).map(l => ({p:l.p, eta:l.eta || "", nota:l.nota || "", lat:l.lat, lon:l.lon}))};
+  const ref = draft.id ? db.collection("buques").doc(draft.id) : db.collection("buques").doc();
+  m.textContent = "Guardando…"; $("#guardar").disabled = true;
+  try { await ref.set(body); selId = ref.id; cerrar(); }
+  catch(err) { m.textContent = err && err.code === "quota_exceeded" ? "Se llenó el espacio de datos." : "No se pudo guardar. Intente de nuevo."; }
+  $("#guardar").disabled = false;
+});
+
+// ---------- Rutas por mar (cuadrícula de 1° sobre el mapa del mundo) ----------
+const MAR = (() => {
+  let land = null; // Uint8Array 180*360, 1 = no navegable
+  const W = 360, H = 180;
+  const idx = (r, c) => r * W + ((c % W) + W) % W;
+  function decode(json) {
+    if (!json || !json.UTF8Encoding) return json;
+    const sc = json.UTF8Scale || 1024;
+    const dp = (s, off) => { const out = []; let px = off[0], py = off[1];
+      for (let i = 0; i < s.length; i += 2) { let x = s.charCodeAt(i) - 64, y = s.charCodeAt(i + 1) - 64;
+        x = (x >> 1) ^ (-(x & 1)); y = (y >> 1) ^ (-(y & 1)); x += px; y += py; px = x; py = y; out.push([x / sc, y / sc]); }
+      return out; };
+    for (const f of json.features) { const g = f.geometry; if (!g || g.decoded) continue;
+      if (g.type === "Polygon") g.coordinates = g.coordinates.map((r, i) => typeof r === "string" ? dp(r, g.encodeOffsets[i]) : r);
+      else if (g.type === "MultiPolygon") g.coordinates = g.coordinates.map((p, i) => p.map((r, j) => typeof r === "string" ? dp(r, g.encodeOffsets[i][j]) : r));
+      g.decoded = true; }
+    json.UTF8Encoding = false; return json;
+  }
+  function build(geo) {
+    geo = decode(geo);
+    const R = 0.5, HH = 360, WW = 720, fine = new Uint8Array(HH * WW);
+    const polys = [];
+    for (const f of geo.features || []) { const g = f.geometry; if (!g) continue;
+      if (g.type === "Polygon") polys.push(g.coordinates); else if (g.type === "MultiPolygon") polys.push(...g.coordinates); }
+    for (const poly of polys) {
+      const rows = new Map();
+      for (const ring of poly) {
+        for (let k = 0; k < ring.length; k++) {
+          const [x1, y1] = ring[k], [x2, y2] = ring[(k + 1) % ring.length];
+          if (y1 === y2) continue;
+          const lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+          const r0 = Math.max(0, Math.ceil((90 - hi) / R - 0.5)), r1 = Math.min(HH - 1, Math.floor((90 - lo) / R - 0.5));
+          for (let r = r0; r <= r1; r++) { const lat = 90 - (r + 0.5) * R; if (lat < lo || lat >= hi) continue;
+            const x = x1 + (lat - y1) * (x2 - x1) / (y2 - y1);
+            let a = rows.get(r); if (!a) rows.set(r, a = []); a.push(x); }
+        }
+      }
+      for (const [r, xs] of rows) { xs.sort((a, b) => a - b);
+        for (let i = 0; i + 1 < xs.length; i += 2) {
+          const c0 = Math.max(0, Math.ceil((xs[i] + 180) / R - 0.5)), c1 = Math.min(WW - 1, Math.floor((xs[i + 1] + 180) / R - 0.5));
+          for (let c = c0; c <= c1; c++) fine[r * WW + c] = 1; } }
+    }
+    land = new Uint8Array(H * W);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++)
+      land[r * W + c] = fine[(2 * r) * WW + 2 * c] | fine[(2 * r) * WW + 2 * c + 1] | fine[(2 * r + 1) * WW + 2 * c] | fine[(2 * r + 1) * WW + 2 * c + 1];
+    // Hielo polar: sin rutas al norte de 66° ni al sur de 62° S
+    for (let r = 0; r < H; r++) { const lat = 89.5 - r; if (lat > 66 || lat < -62) for (let c = 0; c < W; c++) land[r * W + c] = 1; }
+    // Canales y estrechos que la cuadrícula cierra
+    const abrir = [[-80,8],[-80,9],[-79,8],[-79,9],
+      [32,27],[32,28],[32,29],[32,30],[32,31],[33,27],[33,28],[34,27],[35,26],[36,25],
+      [42,12],[43,12],[43,13],[44,12],[-6,35],[-6,36],[-5,35],[-5,36],[-4,36],
+      [-1,50],[0,50],[1,50],[1,51],[2,51],[98,5],[99,4],[100,3],[101,2],[102,1],[103,1],[104,1],[105,1],
+      [-81,23],[-80,23],[-80,24],[-79,24],[-74,19],[-74,20],[-73,19],[-86,21],[-85,21],[-85,22],
+      [26,40],[27,40],[28,41],[29,41],[11,55],[12,55],[12,56],[10,57],[11,57]];
+    for (const [lo, la] of abrir) land[idx(89 - la, lo + 180)] = 0;
+  }
+  const cellOf = ([lon, lat]) => [Math.min(H - 1, Math.max(0, Math.floor(90 - lat))), ((Math.floor(lon + 180) % W) + W) % W];
+  const center = (r, c) => [c - 180 + 0.5, 89.5 - r];
+  function snap(rc) {
+    if (!land[idx(...rc)]) return rc;
+    const seen = new Set([idx(...rc)]); let q = [rc];
+    for (let d = 0; d < 10 && q.length; d++) { const nq = [];
+      for (const [r, c] of q) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr, nc = (c + dc + W) % W; if (nr < 0 || nr >= H) continue; const k = idx(nr, nc);
+        if (seen.has(k)) continue; seen.add(k); if (!land[k]) return [nr, nc]; nq.push([nr, nc]); }
+      q = nq; }
+    return null;
+  }
+  function astar(s, t) {
+    const N = W * H, g = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+    const S = idx(...s), T = idx(...t), [tr, tc] = t;
+    const h = (r, c) => { let dc = Math.abs(c - tc); dc = Math.min(dc, W - dc); const cl = Math.cos((89.5 - (r + tr) / 2) * Math.PI / 180);
+      return Math.hypot(dc * cl, r - tr) * 0.98; };
+    const heap = [[h(...s), S]]; g[S] = 0;
+    const push = it => { heap.push(it); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0;
+      for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } }
+      return top; };
+    while (heap.length) {
+      const [, u] = pop(); if (done[u]) continue; done[u] = 1; if (u === T) break;
+      const r = Math.floor(u / W), c = u % W, cl = Math.cos((89.5 - r) * Math.PI / 180);
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue;
+        const nr = r + dr; if (nr < 0 || nr >= H) continue; const v = idx(nr, c + dc); if (land[v] || done[v]) continue;
+        if (dr && dc && land[idx(r, c + dc)] && land[idx(nr, c)]) continue; // no cortar esquinas de tierra
+        const ng = g[u] + Math.hypot(dc * cl, dr); if (ng < g[v]) { g[v] = ng; from[v] = u; push([ng + h(nr, (c + dc + W) % W), v]); } }
+    }
+    if (from[T] < 0 && S !== T) return null;
+    const out = []; for (let u = T; u !== -1; u = from[u]) { out.push([Math.floor(u / W), u % W]); if (u === S) break; }
+    return out.reverse();
+  }
+  function clear(a, b, ends) {
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25);
+    for (let i = 1; i < n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n];
+      if (ends.some(e => Math.hypot(e[0] - p[0], e[1] - p[1]) < 1.6)) continue;
+      if (land[idx(...cellOf(p))]) return false; }
+    return true;
+  }
+  const cache = new Map();
+  function ruta(a, b) { // devuelve puntos con longitud continua (puede pasar de ±180)
+    const key = a.join() + ">" + b.join(); if (cache.has(key)) return cache.get(key);
+    let res = [a, b];
+    if (land) {
+      const s = snap(cellOf(a)), t = snap(cellOf(b)), path = s && t ? astar(s, t) : null;
+      if (path) {
+        const pts = [a.slice()]; let prev = a[0];
+        for (const [r, c] of path) { let [x, y] = center(r, c); while (x - prev > 180) x -= 360; while (prev - x > 180) x += 360; pts.push([x, y]); prev = x; }
+        let bx = b[0]; while (bx - prev > 180) bx -= 360; while (prev - bx > 180) bx += 360; pts.push([bx, b[1]]);
+        const ends = [pts[0], pts[pts.length - 1]], out = [pts[0]]; let i = 0;
+        while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(pts[i], pts[j], ends)) j--; out.push(pts[j]); i = j; }
+        res = out;
+      }
+    }
+    cache.set(key, res); return res;
+  }
+  function recorrido(paradas) { // une tramos y corta en el antimeridiano → lista de líneas
+    let all = [];
+    for (let k = 0; k + 1 < paradas.length; k++) { const seg = ruta(paradas[k], paradas[k + 1]);
+      if (!all.length) { all = seg.map(p => p.slice()); continue; }
+      const off = all[all.length - 1][0] - seg[0][0]; for (const p of seg.slice(1)) all.push([p[0] + off, p[1]]); }
+    if (all.length < 2) return [];
+    const lines = []; let cur = [], shift = 0;
+    const norm = x => x - shift;
+    shift = Math.round(all[0][0] / 360) * 360; cur.push([norm(all[0][0]), all[0][1]]);
+    for (let i = 1; i < all.length; i++) {
+      const [x0, y0] = [all[i - 1][0] - shift, all[i - 1][1]]; let x1 = all[i][0] - shift; const y1 = all[i][1];
+      if (x1 > 180 || x1 < -180) { const edge = x1 > 180 ? 180 : -180, t = (edge - x0) / (x1 - x0), ym = y0 + (y1 - y0) * t;
+        cur.push([edge, ym]); lines.push(cur); shift += x1 > 180 ? 360 : -360; cur = [[-edge, ym]]; x1 = all[i][0] - shift; }
+      cur.push([x1, y1]);
+    }
+    lines.push(cur); return lines.filter(l => l.length > 1);
+  }
+  return { build, recorrido, listo: () => !!land };
+})();
+
+// ---------- Mapa ----------
+const load = src => new Promise(res => { const t = document.createElement("script"); t.src = src;
+  t.onload = () => res(true); t.onerror = () => res(false); document.head.appendChild(t); });
+const hasWorld = () => window.echarts && echarts.getMap && echarts.getMap("world");
+async function iniciarMapa(){
+  for (const u of ["https://cdnjs.cloudflare.com/ajax/libs/echarts/4.9.0/echarts.min.js",
+                   "https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js",
+                   "https://unpkg.com/echarts@4.9.0/dist/echarts.min.js"]) { if (window.echarts) break; await load(u); }
+  if (!window.echarts) return false;
+  for (const u of ["https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js",
+                   "https://unpkg.com/echarts@4.9.0/map/js/world.js"]) { if (hasWorld()) break; await load(u); }
+  if (!hasWorld()) {
+    const ok = await load("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js")
+      && await load("https://cdn.jsdelivr.net/npm/datamaps@0.5.10/dist/datamaps.world.min.js");
+    try { if (ok && window.Datamap && window.topojson) { const t = Datamap.prototype.worldTopo;
+      echarts.registerMap("world", topojson.feature(t, t.objects.world)); } } catch(e) {}
+  }
+  return !!hasWorld();
+}
+iniciarMapa().then(ok => {
+  if (!ok) { $("#map").innerHTML = '<div class="fail">No se pudo cargar el mapa del mundo en este dispositivo. La lista de llegadas sigue disponible.</div>'; return; }
+  $("#map").innerHTML = "";
+  chart = echarts.init($("#map"));
+  draw();
+  setTimeout(() => { try { const m = echarts.getMap("world"); MAR.build(m.geoJson || m.geoJSON); draw(); } catch(e) {} }, 30);
+  chart.on("click", p => { if (p.data && p.data.tipo === "buque" && !draft) verCompleto(!completo); });
+  chart.getZr().on("click", e => {
+    if (!marcando || !draft) return;
+    const ll = chart.convertFromPixel({geoIndex:0}, [e.offsetX, e.offsetY]);
+    if (!ll) return;
+    $("#fLon").value = ll[0].toFixed(2); $("#fLat").value = ll[1].toFixed(2);
+    marcar(false); leer(); $("#editor").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  const ro = new ResizeObserver(() => chart.resize()); ro.observe($("#map"));
+  const mo = new MutationObserver(draw); mo.observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch(e) {}
+});
+
+// ---------- Datos ----------
+render();
+(async () => {
+  const cl = window.claude && window.claude.use ? window.claude : null;
+  db = cl ? await cl.use("db") : null;
+  if (!db) { BUQUES = EJEMPLO; selId = BUQUES[0].id; $("#foot").textContent = "Datos ficticios de ejemplo. " + $("#foot").textContent; render(); return; }
+  const user = await cl.use("user");
+  try { esDueno = (await user?.isOwner()) ?? false; } catch(e) { esDueno = false; }
+  $("#modo").hidden = !esDueno;
+  if (esDueno && location.hash === "#editar") modoAdmin(true);
+  const timer = setTimeout(() => { if (!BUQUES.length) $("#panel").innerHTML = '<p class="meta">No se pudieron cargar los datos todavía. Revise la conexión.</p>'; }, 10000);
+  db.collection("buques").orderBy("nombre").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    BUQUES = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    if (!BUQUES.find(b => b.id === selId)) selId = BUQUES[0]?.id ?? null;
+    render();
+  }, () => { clearTimeout(timer); $("#panel").innerHTML = '<p class="meta">No se pudieron cargar los datos.</p>'; });
+})();
+}
+</script>
+</body>
+</html>
