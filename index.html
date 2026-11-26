@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .tools{position:absolute;top:10px;right:10px;left:10px;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}.tools .tb{pointer-events:auto}
 .tb{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .tb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.hint{position:absolute;left:10px;bottom:10px;z-index:5;background:var(--acc);color:#fff;font-weight:600;padding:6px 12px;border-radius:8px;font-size:14px}
+.hint{position:absolute;left:10px;bottom:48px;z-index:5;background:var(--acc);color:#fff;font-weight:600;padding:6px 12px;border-radius:8px;font-size:14px}
 .fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .ship{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
@@ -53,6 +53,18 @@ ol li:last-child{border-bottom:0}
 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:6px}
 ol li:first-child .n{background:var(--acc);color:#fff}
 .note{font-size:14px;color:var(--mute)}
+.riesgo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#fff}
+.riesgo .rl{font-size:13px;opacity:.9}.riesgo .rv{font:700 28px/1 "Barlow Condensed",sans-serif}
+.riesgo.medio{color:#3a2c00}
+.causa{font-size:15px;margin:-4px 0 0}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 10px}.kv b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kv span{font-size:12px;color:var(--mute)}
+.cargas{width:100%;border-collapse:collapse;font-size:14px;margin:0}.cargas td,.cargas th{padding:6px 4px;border-bottom:1px solid var(--line)}.cargas .r{text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ley{position:absolute;left:10px;bottom:10px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.ley span{white-space:nowrap}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .obs{display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:8px;background:light-dark(#fdebe6,#4a1d15);color:light-dark(#8f230f,#ffc9bc);font-weight:600;font-size:15px}
 .foot{color:var(--mute);font-size:13px;margin-top:16px}
 /* administración */
@@ -72,6 +84,18 @@ input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius
 #editor{border-top:2px solid var(--ink);margin-top:16px;padding-top:16px}
 .msg{font-weight:600;min-height:1.5em}
 .w-name{flex:2 1 220px}.w-num{flex:1 1 110px}
+#home{display:none}body.home #home{display:block}body.home #chips,body.home .grid,body.home #volver{display:none}
+.resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.rt{border:2px solid transparent;border-radius:12px;padding:10px 12px;color:#fff;text-align:left;cursor:pointer;font:inherit;min-height:44px}
+.rt b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}.rt span{font-size:14px;font-weight:600}
+.rt.medio{color:#3a2c00}.rt[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.tabla{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabla th{background:light-dark(#1f4e79,#16384f);color:#fff;font-size:13px;padding:10px 8px}
+.tabla td{padding:10px 8px;font-size:15px}.tabla tbody tr{cursor:pointer}.tabla tbody tr:hover{background:light-dark(#eef5f6,#14313a)}
+.tabla .bq{font-weight:700;background:none;border:0;color:var(--ink);font:700 15px Barlow,sans-serif;text-align:left;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;color:#fff}.pill.medio{color:#3a2c00}
+.fecha{white-space:nowrap;font-weight:600}.num{text-align:right;white-space:nowrap}.causa-c{max-width:340px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.tabla td.num{text-align:start}.tabla tbody tr{border-bottom:6px solid var(--bg)}}
 body.adm .sub,body.adm #chips,body.adm .panel,body.adm #foot{display:none}
 body.adm #admin{order:5}body.adm .grid{order:6;grid-template-columns:minmax(0,1fr)}body.adm .fig{height:45vh}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:56vh}}
@@ -81,12 +105,18 @@ body.adm #admin{order:5}body.adm .grid{order:6;grid-template-columns:minmax(0,1f
 </head>
 <body>
 <main class="band">
-  <div class="top"><h1 id="h1">Seguimiento de buques</h1><button class="btn" id="modo" hidden>Editar datos</button></div>
+  <div class="top"><h1 id="h1">Seguimiento de buques</h1><div class="row" style="justify-content:flex-end"><button class="btn" id="volver">Ver todos los buques</button><button class="btn" id="modo" hidden>Editar datos</button></div></div>
   <p class="sub">Posición actual y próximas llegadas. Elija un buque y toque un puerto para ver la fecha estimada de llegada.</p>
+  <section id="home">
+    <div class="resumen" id="resumen"></div>
+    <table class="stack tabla"><thead><tr><th>Buque</th><th>Origen</th><th>Salida</th><th>Llegada estimada</th><th>Liquidación estimada</th><th>Puerto</th><th class="num">Unidades</th><th>Riesgo de retraso</th><th>Causa probable</th></tr></thead><tbody id="tbody"></tbody></table>
+    <p class="meta" id="filtroTxt" style="margin-top:8px"></p>
+  </section>
   <div class="chips" id="chips" role="group" aria-label="Buques"></div>
   <div class="grid">
     <div class="fig"><div id="map" aria-label="Mapa del buque y sus próximos puertos"><div class="fail">Cargando mapa…</div></div>
       <div class="tools"><button class="tb" id="vComp" aria-pressed="false">Recorrido completo</button><button class="tb" id="vBuque" aria-pressed="true">Ruta</button><button class="tb" id="vMundo" aria-pressed="false">Mundo</button></div>
+      <div class="ley" id="ley"></div>
       <div class="hint" id="hint" hidden>Toque el mapa donde está el buque</div></div>
     <section class="panel" id="panel" aria-live="polite"></section>
   </div>
@@ -104,6 +134,13 @@ body.adm #admin{order:5}body.adm .grid{order:6;grid-template-columns:minmax(0,1f
         <label class="w-num">Longitud<input id="fLon" inputmode="decimal" placeholder="-75.53"></label>
         <button class="btn" id="marcar">Marcar en el mapa</button>
       </div>
+      <div class="row" style="margin-top:10px">
+        <label class="w-num">Riesgo de retraso<select id="fRiesgo"><option value="">Sin definir</option><option>Muy bajo</option><option>Bajo</option><option>Medio</option><option>Alto</option></select></label>
+        <label class="w-num">Liquidación estimada<input id="fLiq" type="date"></label>
+        <label class="w-name">Causa probable<input id="fCausa" autocomplete="off"></label></div>
+      <h2 style="margin-top:18px;font-size:19px">Carga</h2>
+      <table class="stack"><thead><tr><th>Origen</th><th>Unidades</th><th>Salida</th><th>Nota</th><th></th></tr></thead><tbody id="cfilas"></tbody></table>
+      <button class="btn" id="addCarga">Agregar carga</button>
       <div class="row" style="margin-top:10px"><label style="flex:1 1 100%">Observación (opcional)<input id="fObs" placeholder="Ej.: Demorado por mal clima" autocomplete="off"></label></div>
       <h2 style="margin-top:18px;font-size:19px">Próximos puertos</h2>
       <table class="stack"><thead><tr><th>Puerto</th><th>Llegada estimada</th><th>Nota</th><th>Lat.</th><th>Lon.</th><th></th></tr></thead><tbody id="filas"></tbody></table>
@@ -133,7 +170,7 @@ const CAT = {"Cartagena":[-75.53,10.40],"Barranquilla":[-74.80,11.00],"Santa Mar
 "Rotterdam":[4.14,51.95],"Amberes":[4.33,51.27],"Hamburgo":[9.97,53.54],"Valencia":[-0.32,39.44],"Algeciras":[-5.44,36.13],
 "Shanghái":[121.47,31.23],"Ningbo":[121.85,29.93],"Shenzhen":[113.88,22.48],"Busan":[129.04,35.10],"Singapur":[103.84,1.26],"Yokohama":[139.65,35.45]};
 // Ejemplo que se muestra solo cuando la página se abre fuera de Claude (por ejemplo en GitHub)
-const EJEMPLO = [{"id": "b1", "nombre": "Buque 1", "obs": "Estima descargar el 12 de diciembre", "lat": 21.0, "lon": -140.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Yokohama (Japón)", "lon": 139.65, "lat": 35.45, "eta": "2026-11-10", "nota": ""}, {"p": "Manzanillo (México)", "lon": -104.31, "lat": 19.05, "eta": "2026-12-02", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-12-08", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-12-11", "nota": "Descarga de vehículos"}]}, {"id": "b2", "nombre": "Buque 2", "obs": "Demorado por congestión en el puerto de Suape", "lat": -15.0, "lon": -36.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-20", "nota": ""}, {"p": "Suape (Brasil)", "lon": -34.95, "lat": -8.39, "eta": "2026-11-30", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-09", "nota": ""}]}, {"id": "b3", "nombre": "Buque 3", "obs": "", "lat": 36.5, "lon": -20.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Bremerhaven (Alemania)", "lon": 8.56, "lat": 53.57, "eta": "2026-11-15", "nota": ""}, {"p": "Algeciras (España)", "lon": -5.44, "lat": 36.13, "eta": "2026-11-21", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-07", "nota": "Sujeto a confirmación"}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-08", "nota": ""}]}, {"id": "b4", "nombre": "Buque 4", "obs": "Descargando en Cartagena", "lat": 10.4, "lon": -75.53, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-05", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-25", "nota": "Inició descarga el 25 de noviembre"}, {"p": "Kingston (Jamaica)", "lon": -76.79, "lat": 17.97, "eta": "2026-12-01", "nota": ""}]}, {"id": "b5", "nombre": "Buque 5", "obs": "Demorado por fila para cruzar el Canal de Panamá", "lat": 9.6, "lon": -79.9, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Shanghái (China)", "lon": 121.47, "lat": 31.23, "eta": "2026-10-20", "nota": ""}, {"p": "Busan (Corea del Sur)", "lon": 129.04, "lat": 35.1, "eta": "2026-10-24", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-11-22", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-29", "nota": ""}]}, {"id": "b6", "nombre": "Buque 6", "obs": "Estima descargar el 5 de diciembre", "lat": 25.0, "lon": -90.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Houston (EE. UU.)", "lon": -95.27, "lat": 29.73, "eta": "2026-11-23", "nota": ""}, {"p": "Veracruz (México)", "lon": -96.13, "lat": 19.2, "eta": "2026-11-28", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-04", "nota": ""}]}, {"id": "b7", "nombre": "Buque 7", "obs": "Demorado por mal clima; nueva fecha por confirmar", "lat": -1.5, "lon": -81.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Callao (Perú)", "lon": -77.15, "lat": -12.05, "eta": "2026-11-22", "nota": ""}, {"p": "Manta (Ecuador)", "lon": -80.72, "lat": -0.94, "eta": "2026-11-27", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-11-30", "nota": ""}]}, {"id": "b8", "nombre": "Buque 8", "obs": "", "lat": 33.0, "lon": -76.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Savannah (EE. UU.)", "lon": -81.09, "lat": 32.08, "eta": "2026-11-24", "nota": ""}, {"p": "Freeport (Bahamas)", "lon": -78.77, "lat": 26.52, "eta": "2026-11-28", "nota": ""}, {"p": "Santa Marta", "lon": -74.22, "lat": 11.25, "eta": "2026-12-03", "nota": ""}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-04", "nota": ""}]}];
+const EJEMPLO = [{"id": "b1", "nombre": "Buque 1", "obs": "Estima descargar el 12 de diciembre", "lat": 21.0, "lon": -140.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Yokohama (Japón)", "lon": 139.65, "lat": 35.45, "eta": "2026-11-10", "nota": ""}, {"p": "Manzanillo (México)", "lon": -104.31, "lat": 19.05, "eta": "2026-12-02", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-12-08", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-12-11", "nota": "Descarga de vehículos"}], "riesgo": "Medio", "causa": "Congestión en el puerto de Buenaventura; puede variar 1 a 2 días.", "liquidacion": "2026-12-13", "cargas": [{"origen": "TMC", "cantidad": 240, "salida": "2026-11-05", "nota": ""}]}, {"id": "b2", "nombre": "Buque 2", "obs": "Demorado por congestión en el puerto de Suape", "lat": -15.0, "lon": -36.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-20", "nota": ""}, {"p": "Suape (Brasil)", "lon": -34.95, "lat": -8.39, "eta": "2026-11-30", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-09", "nota": ""}], "riesgo": "Alto", "causa": "Demora en Suape por congestión; la llegada puede correrse de 3 a 4 días.", "liquidacion": "2026-12-11", "cargas": [{"origen": "TASA", "cantidad": 310, "salida": "2026-11-18", "nota": ""}, {"origen": "TDB", "cantidad": 120, "salida": "2026-11-20", "nota": ""}]}, {"id": "b3", "nombre": "Buque 3", "obs": "", "lat": 36.5, "lon": -20.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Bremerhaven (Alemania)", "lon": 8.56, "lat": 53.57, "eta": "2026-11-15", "nota": ""}, {"p": "Algeciras (España)", "lon": -5.44, "lat": 36.13, "eta": "2026-11-21", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-07", "nota": "Sujeto a confirmación"}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-08", "nota": ""}], "riesgo": "Bajo", "causa": "Sin novedades. No se prevén fondeos en Cartagena.", "liquidacion": "2026-12-09", "cargas": [{"origen": "TME", "cantidad": 280, "salida": "2026-11-12", "nota": ""}]}, {"id": "b4", "nombre": "Buque 4", "destino": "Cartagena", "llegada": "2026-11-28", "obs": "Descargando en Cartagena", "lat": 10.4, "lon": -75.53, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Santos (Brasil)", "lon": -46.3, "lat": -23.98, "eta": "2026-11-05", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-25", "nota": "Inició descarga el 25 de noviembre"}, {"p": "Kingston (Jamaica)", "lon": -76.79, "lat": 17.97, "eta": "2026-12-01", "nota": ""}], "riesgo": "Muy bajo", "causa": "En proceso de descargue desde el 25/11/2026; finaliza el 28/11.", "liquidacion": "2026-11-30", "cargas": [{"origen": "TDB", "cantidad": 520, "salida": "2026-11-01", "nota": ""}, {"origen": "TASA", "cantidad": 80, "salida": "2026-11-03", "nota": ""}]}, {"id": "b5", "nombre": "Buque 5", "obs": "Demorado por fila para cruzar el Canal de Panamá", "lat": 9.6, "lon": -79.9, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Shanghái (China)", "lon": 121.47, "lat": 31.23, "eta": "2026-10-20", "nota": ""}, {"p": "Busan (Corea del Sur)", "lon": 129.04, "lat": 35.1, "eta": "2026-10-24", "nota": ""}, {"p": "Balboa (Panamá)", "lon": -79.57, "lat": 8.95, "eta": "2026-11-22", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-11-29", "nota": ""}], "riesgo": "Alto", "causa": "Fila para cruzar el Canal de Panamá; nueva fecha por confirmar.", "liquidacion": "2026-12-02", "cargas": [{"origen": "TMC", "cantidad": 190, "salida": "2026-10-18", "nota": ""}]}, {"id": "b6", "nombre": "Buque 6", "obs": "Estima descargar el 5 de diciembre", "lat": 25.0, "lon": -90.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Houston (EE. UU.)", "lon": -95.27, "lat": 29.73, "eta": "2026-11-23", "nota": ""}, {"p": "Veracruz (México)", "lon": -96.13, "lat": 19.2, "eta": "2026-11-28", "nota": ""}, {"p": "Cartagena", "lon": -75.53, "lat": 10.4, "eta": "2026-12-04", "nota": ""}], "riesgo": "Bajo", "causa": "Operación normal en Veracruz; llegada estable.", "liquidacion": "2026-12-06", "cargas": [{"origen": "TMS", "cantidad": 150, "salida": "2026-11-21", "nota": ""}]}, {"id": "b7", "nombre": "Buque 7", "obs": "Demorado por mal clima; nueva fecha por confirmar", "lat": -1.5, "lon": -81.5, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Callao (Perú)", "lon": -77.15, "lat": -12.05, "eta": "2026-11-22", "nota": ""}, {"p": "Manta (Ecuador)", "lon": -80.72, "lat": -0.94, "eta": "2026-11-27", "nota": ""}, {"p": "Buenaventura", "lon": -77.07, "lat": 3.88, "eta": "2026-11-30", "nota": ""}], "riesgo": "Medio", "causa": "Mal clima frente a Ecuador; puede variar de 2 a 3 días.", "liquidacion": "2026-12-02", "cargas": [{"origen": "TMC", "cantidad": 210, "salida": "2026-11-15", "nota": ""}]}, {"id": "b8", "nombre": "Buque 8", "obs": "", "lat": 33.0, "lon": -76.0, "act": "2026-11-26T08:00:00-05:00", "llegadas": [{"p": "Savannah (EE. UU.)", "lon": -81.09, "lat": 32.08, "eta": "2026-11-24", "nota": ""}, {"p": "Freeport (Bahamas)", "lon": -78.77, "lat": 26.52, "eta": "2026-11-28", "nota": ""}, {"p": "Santa Marta", "lon": -74.22, "lat": 11.25, "eta": "2026-12-03", "nota": ""}, {"p": "Barranquilla", "lon": -74.8, "lat": 11.0, "eta": "2026-12-04", "nota": ""}], "riesgo": "Muy bajo", "causa": "Sin novedades.", "liquidacion": "2026-12-06", "cargas": [{"origen": "TDB", "cantidad": 95, "salida": "2026-11-22", "nota": ""}]}];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -156,6 +193,10 @@ const hoyISO = () => { const t = hoy(); return `${t.getFullYear()}-${String(t.ge
 const proximas = ll => ordenar(ll).filter(l => !l.eta || l.eta >= hoyISO());
 const anteriores = ll => ordenar(ll).filter(l => l.eta && l.eta < hoyISO()).reverse();
 
+const BARCO = "path://M2,46 L98,46 L84,70 L16,70 Z M24,44 L24,24 L60,24 L60,44 Z M30,28 L30,34 L38,34 L38,28 Z M44,28 L44,34 L52,34 L52,28 Z M66,44 L66,12 L78,12 L78,44 Z";
+const RIESGO = {"Muy bajo":"#1f8a4c","Bajo":"#43a35a","Medio":"#f2c21b","Alto":"#d93a2b"};
+const colorR = r => RIESGO[r] || null;
+const unidades = b => (b.cargas || []).reduce((t,c) => t + (Number(c.cantidad) || 0), 0);
 let BUQUES = [], selId = null, chart = null, mundo = false, db = null, esDueno = false;
 let draft = null, marcando = false, completo = false;
 
@@ -165,9 +206,25 @@ function actual(){ return draft || BUQUES.find(b => b.id === selId) || null; }
 
 function chips(){
   $("#chips").innerHTML = BUQUES.length ? BUQUES.map(b =>
-    `<button class="chip" data-id="${esc(b.id)}" aria-pressed="${b.id===selId}">${esc(b.nombre)}</button>`).join("")
+    `<button class="chip" data-id="${esc(b.id)}" aria-pressed="${b.id===selId}">${colorR(b.riesgo) ? `<span class="dot" style="background:${colorR(b.riesgo)}"></span>` : ""}${esc(b.nombre)}</button>`).join("")
     : `<span class="meta">Aún no hay buques cargados.</span>`;
 }
+function riesgoHTML(b){
+  const c = colorR(b.riesgo), u = unidades(b), cg = b.cargas || [];
+  if (!c && !b.causa && !cg.length && !b.liquidacion) return "";
+  const dest = b.destino || (proximas(b.llegadas).slice(-1)[0] || {}).p || "";
+  const lleg = b.llegada || (proximas(b.llegadas).slice(-1)[0] || {}).eta || "";
+  const corto = s => { if (!s) return "—"; const d = toDate(s); return `${d.getDate()} ${MES[d.getMonth()]}`; };
+  return `${c ? `<div class="riesgo${b.riesgo === "Medio" ? " medio" : ""}" style="background:${c};margin-top:10px"><div><div class="rl">Riesgo de retraso</div><div class="rv">${esc(b.riesgo)}</div></div></div>` : ""}
+    ${b.causa ? `<p class="causa" style="margin-top:8px">${esc(b.causa)}</p>` : ""}
+    <div class="kv" style="margin-top:10px">
+      <div><span>Llegada${dest ? " a " + esc(dest) : ""}</span><b>${esc(corto(lleg))}</b></div>
+      <div><span>Liquidación estimada</span><b>${esc(corto(b.liquidacion))}</b></div>
+      <div><span>Unidades</span><b>${u ? fmt(u) : "—"}</b></div></div>
+    ${cg.length ? `<table class="cargas" style="margin-top:8px"><thead><tr><th style="text-align:left">Origen</th><th class="r">Unidades</th><th class="r">Salida</th></tr></thead><tbody>${cg.map(x => `<tr><td>${esc(x.origen)}${x.nota ? `<div class="note">${esc(x.nota)}</div>` : ""}</td><td class="r">${x.cantidad != null && x.cantidad !== "" ? fmt(Number(x.cantidad)) : "—"}</td><td class="r">${x.salida ? esc(corto(x.salida)) : "—"}</td></tr>`).join("")}</tbody></table>` : ""}`;
+}
+function leyenda(){ $("#ley").innerHTML = Object.entries(RIESGO).map(([k,c]) => `<span><span class="dot" style="background:${c}"></span>${k}</span>`).join(""); }
+leyenda();
 function panel(){
   const b = actual(), el = $("#panel");
   if (!b) { el.innerHTML = `<p class="ship">Sin buques</p><p class="meta">${esDueno ? "Agregue el primero en la tabla de abajo." : "Todavía no se han cargado buques."}</p>`; return; }
@@ -176,6 +233,7 @@ function panel(){
   const act = b.act ? new Date(b.act) : null;
   el.innerHTML = `
     <div><p class="ship">${esc(b.nombre || "Sin nombre")}</p>${b.obs ? `<p class="obs">${esc(b.obs)}</p>` : ""}
+      ${riesgoHTML(b)}
       <p class="meta">${okPos ? `Posición: ${esc(b.lat.toFixed(2))}°, ${esc(b.lon.toFixed(2))}°` : "Sin posición"}${act && !isNaN(act) ? ` · actualizada ${esc(act.toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}))}` : ""}</p></div>
     ${first && okPos ? `<div class="big"><div class="k">Distancia al próximo puerto · <b>${esc(first.p)}</b></div>
       <div class="v">${fmt(dist(pos,[first.lon,first.lat]))} <small>mn</small></div>
@@ -209,7 +267,7 @@ function draw(){
     zoom = Math.max(1, Math.min(12, 160/Math.max(x1-x0, (y1-y0)*1.6, 8)));
     center = [(x0+x1)/2,(y0+y1)/2];
   }
-  const acc = css("--acc"), route = css("--route"), ink = css("--ink"), card = css("--card"), mute = css("--mute");
+  const acc = css("--acc"), shipC = (b && colorR(b.riesgo)) || acc, route = css("--route"), ink = css("--ink"), card = css("--card"), mute = css("--mute");
   const ports = ll.map((l,i) => ({name:l.p, value:[l.lon,l.lat,i+1], eta:l.eta, nota:l.nota, tipo:"prox"}));
   const viejos = prev.map(l => ({name:l.p, value:[l.lon,l.lat], eta:l.eta, nota:l.nota, tipo:"ant"}));
   chart.setOption({
@@ -219,7 +277,8 @@ function draw(){
       formatter: p => { const d = p.data || {};
         if (d.tipo === "prox") return `<b>${esc(d.value[2])}. ${esc(p.name)}</b><br>Llegada estimada: <b>${esc(fechaTxt(d.eta))}</b>${d.eta ? ` (${esc(faltan(d.eta))})` : ""}${d.nota ? `<br>${esc(d.nota)}` : ""}`;
         if (d.tipo === "ant") return `<b>${esc(p.name)}</b><br>Escala anterior: ${esc(fechaTxt(d.eta))}${d.nota ? `<br>${esc(d.nota)}` : ""}`;
-        if (d.tipo === "buque") return `<b>${esc(p.name)}</b>${d.obs ? `<br>${esc(d.obs)}` : ""}<br>Toque para ${completo ? "ocultar" : "ver"} el recorrido completo`;
+        if (d.tipo === "otro") return `<b>${esc(p.name)}</b>${d.riesgo ? `<br>Riesgo: ${esc(d.riesgo)}` : ""}${d.obs ? `<br>${esc(d.obs)}` : ""}<br>Toque para seleccionarlo`;
+        if (d.tipo === "buque") return `<b>${esc(p.name)}</b>${d.riesgo ? `<br>Riesgo: ${esc(d.riesgo)}` : ""}${d.obs ? `<br>${esc(d.obs)}` : ""}<br>Toque para ${completo ? "ocultar" : "ver"} el recorrido completo`;
         return ""; }},
     geo:{map:"world", roam:true, center, zoom, scaleLimit:{min:1,max:60},
       itemStyle:{areaColor:css("--land"), borderColor:css("--coast"), borderWidth:.6},
@@ -239,15 +298,62 @@ function draw(){
         data:ll.map(l=>({name:l.p, value:[l.lon,l.lat]})),
         label:{show:true, position:"right", distance:16, formatter:"{b}", color:ink, fontSize:13, fontWeight:600,
           backgroundColor:card, padding:[3,6], borderRadius:4}},
-      {type:"effectScatter", coordinateSystem:"geo", zlevel:3, symbolSize:18,
-        rippleEffect:{scale:3, brushType:"stroke"}, data: okPos ? [{name:b.nombre || "Buque", value:[b.lon,b.lat], tipo:"buque", obs:b.obs || ""}] : [],
-        itemStyle:{color:acc, borderColor:"#fff", borderWidth:2},
-        label:{show:true, position:"left", distance:12, formatter:"{b}", color:"#fff", fontWeight:700, fontSize:13,
-          backgroundColor:acc, padding:[4,7], borderRadius:4}}
+      {type:"effectScatter", coordinateSystem:"geo", zlevel:3, symbolSize:14, silent:true, tooltip:{show:false},
+        rippleEffect:{scale:3.2, brushType:"stroke"}, data: okPos ? [{value:[b.lon,b.lat]}] : [],
+        itemStyle:{color:shipC, opacity:.45}},
+      {type:"scatter", coordinateSystem:"geo", zlevel:3, symbol:BARCO, symbolSize:[26,19], symbolKeepAspect:true,
+        data: mundo && !draft ? BUQUES.filter(x => x !== b && x.lat != null && x.lon != null).map(x => ({name:x.nombre, value:[x.lon,x.lat], tipo:"otro", id:x.id, riesgo:x.riesgo, obs:x.obs || "",
+          itemStyle:{color:colorR(x.riesgo) || acc}})) : [],
+        itemStyle:{borderColor:"#fff", borderWidth:1, opacity:.9}},
+      {type:"scatter", coordinateSystem:"geo", zlevel:4, symbol:BARCO, symbolSize:[38,28], symbolKeepAspect:true,
+        data: okPos ? [{name:b.nombre || "Buque", value:[b.lon,b.lat], tipo:"buque", obs:b.obs || "", riesgo:b.riesgo}] : [],
+        itemStyle:{color:shipC, borderColor:"#fff", borderWidth:1.5, shadowBlur:6, shadowColor:"rgba(0,0,0,.35)"},
+        label:{show:true, position:"left", distance:8, formatter:"{b}", color:b && b.riesgo === "Medio" ? "#3a2c00" : "#fff", fontWeight:700, fontSize:13,
+          backgroundColor:shipC, padding:[4,7], borderRadius:4}}
     ]
   }, true);
 }
-function render(){ chips(); panel(); draw(); if (esDueno) lista(); }
+let filtro = "";
+function corta(s){ if (!s) return "—"; const d = toDate(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; }
+function datosFila(b){
+  const cg = b.cargas || [], fut = proximas(b.llegadas), ult = fut.slice(-1)[0] || {};
+  const sal = [...new Set(cg.map(c => c.salida).filter(Boolean))].sort();
+  return {dest: b.destino || ult.p || "—", lleg: b.llegada || ult.eta || "", sal,
+    origen: cg.length ? cg.map(c => c.origen + (cg.length > 1 && c.cantidad != null ? ` (${fmt(c.cantidad)})` : "")).join(" · ") : "—"};
+}
+function home(){
+  const orden = ["Alto","Medio","Bajo","Muy bajo"];
+  $("#resumen").innerHTML = orden.map(r => { const n = BUQUES.filter(b => b.riesgo === r).length;
+    return `<button class="rt${r === "Medio" ? " medio" : ""}" data-r="${r}" aria-pressed="${filtro === r}" style="background:${RIESGO[r]}"><b>${n}</b><span>Riesgo ${r.toLowerCase()}</span></button>`; }).join("");
+  const lista = BUQUES.filter(b => !filtro || b.riesgo === filtro).map(b => ({b, f:datosFila(b)}))
+    .sort((x,y) => String(x.f.lleg || "9").localeCompare(String(y.f.lleg || "9")));
+  $("#tbody").innerHTML = lista.map(({b,f}) => { const c = colorR(b.riesgo);
+    return `<tr data-id="${esc(b.id)}">
+      <td data-l="Buque"><button class="bq" data-id="${esc(b.id)}">${esc(b.nombre)}</button>${b.obs ? `<div class="note">${esc(b.obs)}</div>` : ""}</td>
+      <td data-l="Origen">${esc(f.origen)}</td>
+      <td data-l="Salida"><span class="fecha">${f.sal.length ? f.sal.map(x => esc(corta(x))).join("<br>") : "—"}</span></td>
+      <td data-l="Llegada"><span class="fecha" style="color:#c62828">${esc(corta(f.lleg))}</span></td>
+      <td data-l="Liquidación"><span class="fecha" style="color:#c62828">${esc(corta(b.liquidacion))}</span></td>
+      <td data-l="Puerto">${esc(String(f.dest).toUpperCase())}</td>
+      <td data-l="Unidades" class="num">${unidades(b) ? fmt(unidades(b)) : "—"}</td>
+      <td data-l="Riesgo">${c ? `<span class="pill${b.riesgo === "Medio" ? " medio" : ""}" style="background:${c}">${esc(b.riesgo)}</span>` : "—"}</td>
+      <td data-l="Causa" class="causa-c">${esc(b.causa || "")}</td></tr>`; }).join("")
+    || `<tr><td colspan="9" class="meta">No hay buques${filtro ? " con ese riesgo" : ""}.</td></tr>`;
+  const tot = lista.reduce((t,x) => t + unidades(x.b), 0);
+  $("#filtroTxt").textContent = `${lista.length} buques · ${fmt(tot)} unidades${filtro ? ` · filtrando riesgo ${filtro.toLowerCase()} (toque de nuevo para quitar)` : ""}. Toque un buque para verlo en el mapa.`;
+}
+function render(){ home(); chips(); panel(); draw(); if (esDueno) lista(); }
+let enHome = true;
+function verHome(on){
+  enHome = on; document.body.classList.toggle("home", on);
+  $(".sub").textContent = on ? "Todos los buques con su llegada estimada y riesgo de retraso." : "Posición actual y próximas llegadas. Toque un puerto para ver la fecha estimada de llegada.";
+  if (!on && chart) setTimeout(() => { chart.resize(); draw(); }, 30);
+  window.scrollTo(0,0);
+}
+$("#tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; pick(tr.dataset.id); verHome(false); });
+$("#resumen").addEventListener("click", e => { const t = e.target.closest(".rt"); if (!t) return; filtro = filtro === t.dataset.r ? "" : t.dataset.r; home(); });
+$("#volver").addEventListener("click", () => verHome(true));
+verHome(true);
 
 function pick(id){ selId = id; completo = false; $("#vComp").setAttribute("aria-pressed", false); render(); }
 $("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c && !draft) pick(c.dataset.id); });
@@ -261,6 +367,7 @@ $("#vBuque").addEventListener("click", () => vista(false));
 function modoAdmin(on){
   if (!esDueno) on = false;
   document.body.classList.toggle("adm", on); $("#admin").hidden = !on;
+  if (on) verHome(false); $("#volver").hidden = on;
   $("#modo").textContent = on ? "Volver al mapa" : "Editar datos";
   $("#h1").textContent = on ? "Datos de los buques" : "Seguimiento de buques";
   if (!on && draft) cerrar();
@@ -286,10 +393,19 @@ function fila(l = {}){
     <td data-l="Lon."><input class="flo" inputmode="decimal" value="${esc(l.lon ?? "")}"></td>
     <td><button class="x" aria-label="Quitar puerto">×</button></td></tr>`;
 }
+function cfila(c = {}){
+  return `<tr><td data-l="Origen"><input class="co" value="${esc(c.origen)}" placeholder="TDB"></td>
+    <td data-l="Unidades"><input class="cc" inputmode="numeric" value="${esc(c.cantidad ?? "")}"></td>
+    <td data-l="Salida"><input class="cs" type="date" value="${esc(c.salida)}"></td>
+    <td data-l="Nota"><input class="cn" value="${esc(c.nota)}" placeholder="Opcional"></td>
+    <td><button class="x" aria-label="Quitar carga">×</button></td></tr>`;
+}
 function abrir(b){
   draft = b ? JSON.parse(JSON.stringify(b)) : {id:null, nombre:"", lat:null, lon:null, llegadas:[]};
   $("#edTitle").textContent = b ? `Editar: ${b.nombre}` : "Nuevo buque";
-  $("#fNombre").value = draft.nombre || ""; $("#fObs").value = draft.obs || ""; $("#fLat").value = draft.lat ?? ""; $("#fLon").value = draft.lon ?? "";
+  $("#fNombre").value = draft.nombre || ""; $("#fObs").value = draft.obs || "";
+  $("#fRiesgo").value = draft.riesgo || ""; $("#fLiq").value = draft.liquidacion || ""; $("#fCausa").value = draft.causa || "";
+  $("#cfilas").innerHTML = (draft.cargas || []).map(cfila).join(""); $("#fLat").value = draft.lat ?? ""; $("#fLon").value = draft.lon ?? "";
   $("#filas").innerHTML = (draft.llegadas.length ? ordenar(draft.llegadas) : [{}]).map(fila).join("");
   $("#msg").textContent = ""; $("#editor").hidden = false; $("#nuevo").hidden = true;
   leer(); $("#editor").scrollIntoView({behavior:"smooth", block:"start"});
@@ -297,7 +413,10 @@ function abrir(b){
 function cerrar(){ draft = null; marcar(false); $("#editor").hidden = true; $("#nuevo").hidden = false; render(); }
 function leer(){ // formulario → borrador, y vista previa en el mapa
   if (!draft) return;
-  draft.nombre = $("#fNombre").value.trim(); draft.obs = $("#fObs").value.trim(); draft.lat = num($("#fLat").value); draft.lon = num($("#fLon").value);
+  draft.nombre = $("#fNombre").value.trim(); draft.obs = $("#fObs").value.trim();
+  draft.riesgo = $("#fRiesgo").value; draft.liquidacion = $("#fLiq").value; draft.causa = $("#fCausa").value.trim();
+  draft.cargas = [...$("#cfilas").rows].map(r => ({origen:r.querySelector(".co").value.trim(), cantidad:num(r.querySelector(".cc").value),
+    salida:r.querySelector(".cs").value, nota:r.querySelector(".cn").value.trim()})).filter(c => c.origen || c.cantidad != null); draft.lat = num($("#fLat").value); draft.lon = num($("#fLon").value);
   draft.llegadas = [...$("#filas").rows].map(r => ({p:r.querySelector(".fp").value.trim(), eta:r.querySelector(".fe").value,
     nota:r.querySelector(".fn").value.trim(), lat:num(r.querySelector(".fla").value), lon:num(r.querySelector(".flo").value)})).filter(l => l.p);
   panel(); draw();
@@ -314,6 +433,8 @@ $("#editor").addEventListener("input", e => {
     if (c) { r.querySelector(".flo").value = c[0]; r.querySelector(".fla").value = c[1]; } }
   leer();
 });
+$("#addCarga").addEventListener("click", () => { $("#cfilas").insertAdjacentHTML("beforeend", cfila()); $("#cfilas").lastElementChild.querySelector(".co").focus(); });
+$("#cfilas").addEventListener("click", e => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); leer(); } });
 $("#filas").addEventListener("click", e => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); leer(); } });
 $("#lista").addEventListener("click", async e => {
   const ed = e.target.dataset.ed, del = e.target.dataset.del;
@@ -330,7 +451,9 @@ $("#guardar").addEventListener("click", async () => {
   if (draft.lat == null || draft.lon == null || Math.abs(draft.lat) > 90 || Math.abs(draft.lon) > 180) { m.textContent = "Falta la posición: escriba latitud y longitud o use “Marcar en el mapa”."; return; }
   const sinCoord = draft.llegadas.find(l => l.lat == null || l.lon == null);
   if (sinCoord) { m.textContent = `Falta la ubicación de “${sinCoord.p}”: elíjalo de la lista o escriba su latitud y longitud.`; return; }
-  const body = {nombre:draft.nombre, obs:draft.obs || "", lat:draft.lat, lon:draft.lon, act:new Date().toISOString(),
+  const body = {nombre:draft.nombre, obs:draft.obs || "", riesgo:draft.riesgo || "", causa:draft.causa || "", liquidacion:draft.liquidacion || "",
+    destino:draft.destino || "", llegada:draft.llegada || "",
+    cargas:(draft.cargas || []).map(c => ({origen:c.origen, cantidad:c.cantidad, salida:c.salida || "", nota:c.nota || ""})), lat:draft.lat, lon:draft.lon, act:new Date().toISOString(),
     llegadas:ordenar(draft.llegadas).map(l => ({p:l.p, eta:l.eta || "", nota:l.nota || "", lat:l.lat, lon:l.lon}))};
   const ref = draft.id ? db.collection("buques").doc(draft.id) : db.collection("buques").doc();
   m.textContent = "Guardando…"; $("#guardar").disabled = true;
@@ -498,7 +621,9 @@ iniciarMapa().then(ok => {
   chart = echarts.init($("#map"));
   draw();
   setTimeout(() => { try { const m = echarts.getMap("world"); MAR.build(m.geoJson || m.geoJSON); draw(); } catch(e) {} }, 30);
-  chart.on("click", p => { if (p.data && p.data.tipo === "buque" && !draft) verCompleto(!completo); });
+  chart.on("click", p => { if (!p.data || draft) return;
+    if (p.data.tipo === "buque") verCompleto(!completo);
+    if (p.data.tipo === "otro") { pick(p.data.id); vista(true); } });
   chart.getZr().on("click", e => {
     if (!marcando || !draft) return;
     const ll = chart.convertFromPixel({geoIndex:0}, [e.offsetX, e.offsetY]);
